@@ -146,13 +146,14 @@ def prize_score(prize_min: float | None, prize_max: float | None) -> float:
     return clamp((math.log10(value + 1) / math.log10(100_000 + 1)) * 100)
 
 
-def days_old(freshness_date: str) -> int:
-    delta = datetime.now(UTC) - parse_datetime(freshness_date)
+def days_old(freshness_date: str, *, now: datetime | None = None) -> int:
+    reference_time = now or datetime.now(UTC)
+    delta = reference_time - parse_datetime(freshness_date)
     return max(0, delta.days)
 
 
-def freshness_score(freshness_date: str) -> float:
-    age = days_old(freshness_date)
+def freshness_score(freshness_date: str, *, now: datetime | None = None) -> float:
+    age = days_old(freshness_date, now=now)
     if age <= 2:
         return 100.0
     if age <= 7:

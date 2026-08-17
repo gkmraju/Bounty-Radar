@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from datetime import datetime
+
 from bounty_radar_telegram.config import Settings
 from bounty_radar_telegram.db import Database
 from bounty_radar_telegram.models import Bounty, RankBreakdown
@@ -21,14 +23,19 @@ class RankingService:
         self.db.update_rankings(rankings)
         return rankings
 
-    def rank_bounty(self, bounty: Bounty) -> RankBreakdown:
+    def rank_bounty(
+        self,
+        bounty: Bounty,
+        *,
+        now: datetime | None = None,
+    ) -> RankBreakdown:
         prize_component = prize_score(bounty.prize_min, bounty.prize_max)
         difficulty_component = difficulty_fit_score(
             bounty.difficulty,
             bounty.skills,
             self.settings.skill_filters,
         )
-        freshness_component = freshness_score(bounty.freshness_date)
+        freshness_component = freshness_score(bounty.freshness_date, now=now)
         competition_component = competition_score(
             bounty.platform,
             bounty.category,
